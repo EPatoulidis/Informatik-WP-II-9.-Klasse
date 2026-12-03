@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logische Schaltungen – Aufgabenübersicht</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --drag-bg: #eff6ff;
+      --drag-fg: #1d4ed8;
+      --choice-bg: #fef3c7;
+      --choice-fg: #b45309;
+      --blanks-bg: #ecfdf5;
+      --blanks-fg: #047857;
+      --done-bg: #f0fdf4;
+      --done-border: #86efac;
+      --done-pill-bg: #dcfce7;
+      --done-pill-fg: #15803d;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+
+    header {
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .progress-wrap {
+      margin-top: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-hint {
+      margin: 0.45rem 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #16a34a;
+      transition: width 0.25s ease;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin: 1.5rem 0;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .search-input {
+      padding: 0.5rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 0.92rem;
+      min-width: 220px;
+      flex: 0 1 280px;
+      color: var(--text);
+    }
+
+    .search-input:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.2rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      border-color: #cbd5e1;
+    }
+
+    .card.is-done {
+      background: var(--done-bg);
+      border-color: var(--done-border);
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-num {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-type {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .badge-drag {
+      background: var(--drag-bg);
+      color: var(--drag-fg);
+    }
+
+    .badge-choice {
+      background: var(--choice-bg);
+      color: var(--choice-fg);
+    }
+
+    .badge-blanks {
+      background: var(--blanks-bg);
+      color: var(--blanks-fg);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-open {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-open:hover {
+      background: var(--primary-hover);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .card.is-done .status-pill {
+      background: var(--done-pill-bg);
+      color: var(--done-pill-fg);
+      border-color: var(--done-border);
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Logische Schaltungen</h1>
+      <p class="subtitle">Interaktive H5P-Übungen (Aufgaben 001 bis 017)</p>
+
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <strong>Fortschritt</strong>
+          <span id="progress-text">0 von 17 erledigt</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="progress-hint">Aufgaben werden automatisch als erledigt markiert, sobald sie vollständig richtig gelöst wurden.</p>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Filter und Suche">
+      <div class="filters" role="group" aria-label="Nach Aufgabentyp filtern">
+        <button class="filter-btn active" type="button" data-filter="all">Alle (17)</button>
+        <button class="filter-btn" type="button" data-filter="drag">Drag &amp; Drop</button>
+        <button class="filter-btn" type="button" data-filter="choice">Multiple Choice</button>
+        <button class="filter-btn" type="button" data-filter="blanks">Wahrheitstabelle</button>
+      </div>
+      <input id="search" class="search-input" type="search" placeholder="Aufgabe suchen…" aria-label="Aufgabe suchen">
+    </section>
+
+    <main class="grid" id="card-grid">
+      <article class="card" data-type="drag" data-title="001 eingänge der aufzugschaltung" data-id="001">
+        <div class="card-top">
+          <span class="badge-num">001</span>
+          <span class="badge-type badge-drag">Drag &amp; Drop</span>
+        </div>
+        <h2 class="card-title">Eingänge der Aufzugschaltung</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="001%20Eing%C3%A4nge%20der%20Aufzugschaltung.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="001">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="drag" data-title="002 ausgang der aufzugschaltung" data-id="002">
+        <div class="card-top">
+          <span class="badge-num">002</span>
+          <span class="badge-type badge-drag">Drag &amp; Drop</span>
+        </div>
+        <h2 class="card-title">Ausgang der Aufzugschaltung</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="002%20Ausgang%20der%20Aufzugschaltung.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="002">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="drag" data-title="003 logikschaltung beschriften" data-id="003">
+        <div class="card-top">
+          <span class="badge-num">003</span>
+          <span class="badge-type badge-drag">Drag &amp; Drop</span>
+        </div>
+        <h2 class="card-title">Logikschaltung beschriften</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="003%20Logikschaltung%20beschriften.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="003">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="drag" data-title="004 was ist welches gatter" data-id="004">
+        <div class="card-top">
+          <span class="badge-num">004</span>
+          <span class="badge-type badge-drag">Drag &amp; Drop</span>
+        </div>
+        <h2 class="card-title">Was ist welches Gatter</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="004%20Was%20ist%20welches%20Gatter.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="004">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="drag" data-title="005 und-wahrheitstabelle sortieren" data-id="005">
+        <div class="card-top">
+          <span class="badge-num">005</span>
+          <span class="badge-type badge-drag">Drag &amp; Drop</span>
+        </div>
+        <h2 class="card-title">UND-Wahrheitstabelle sortieren</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="005%20UND-Wahrheitstabelle%20sortieren.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="005">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="drag" data-title="006 oder-wahrheitstabelle sortieren" data-id="006">
+        <div class="card-top">
+          <span class="badge-num">006</span>
+          <span class="badge-type badge-drag">Drag &amp; Drop</span>
+        </div>
+        <h2 class="card-title">ODER-Wahrheitstabelle sortieren</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="006%20ODER-Wahrheitstabelle%20sortieren.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="006">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="choice" data-title="007 fehlersuche in der und-wahrheitstabelle" data-id="007">
+        <div class="card-top">
+          <span class="badge-num">007</span>
+          <span class="badge-type badge-choice">Multiple Choice</span>
+        </div>
+        <h2 class="card-title">Fehlersuche in der UND-Wahrheitstabelle</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="007%20Fehlersuche%20in%20der%20UND-Wahrheitstabelle.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="007">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="choice" data-title="008 fehlersuche in der oder-wahrheitstabelle" data-id="008">
+        <div class="card-top">
+          <span class="badge-num">008</span>
+          <span class="badge-type badge-choice">Multiple Choice</span>
+        </div>
+        <h2 class="card-title">Fehlersuche in der ODER-Wahrheitstabelle</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="008%20Fehlersuche%20in%20der%20ODER-Wahrheitstabelle.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="008">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="choice" data-title="009 und-wahrheitstabelle mit 3 eingängen" data-id="009">
+        <div class="card-top">
+          <span class="badge-num">009</span>
+          <span class="badge-type badge-choice">Multiple Choice</span>
+        </div>
+        <h2 class="card-title">UND-Wahrheitstabelle mit 3 Eingängen</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="009%20UND-Wahrheitstabelle%20mit%203%20Eing%C3%A4ngen.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="009">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="drag" data-title="010 kühlschrankschaltung" data-id="010">
+        <div class="card-top">
+          <span class="badge-num">010</span>
+          <span class="badge-type badge-drag">Drag &amp; Drop</span>
+        </div>
+        <h2 class="card-title">Kühlschrankschaltung</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="010%20K%C3%BChlschrankschaltung.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="010">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="blanks" data-title="011 feueralarm" data-id="011">
+        <div class="card-top">
+          <span class="badge-num">011</span>
+          <span class="badge-type badge-blanks">Wahrheitstabelle</span>
+        </div>
+        <h2 class="card-title">Feueralarm</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="011%20Feueralarm.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="011">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="drag" data-title="012 maschinensteuerung" data-id="012">
+        <div class="card-top">
+          <span class="badge-num">012</span>
+          <span class="badge-type badge-drag">Drag &amp; Drop</span>
+        </div>
+        <h2 class="card-title">Maschinensteuerung</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="012%20Maschinensteuerung.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="012">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="blanks" data-title="013 laterne" data-id="013">
+        <div class="card-top">
+          <span class="badge-num">013</span>
+          <span class="badge-type badge-blanks">Wahrheitstabelle</span>
+        </div>
+        <h2 class="card-title">Laterne</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="013%20Laterne.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="013">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="drag" data-title="014 musiksystem" data-id="014">
+        <div class="card-top">
+          <span class="badge-num">014</span>
+          <span class="badge-type badge-drag">Drag &amp; Drop</span>
+        </div>
+        <h2 class="card-title">Musiksystem</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="014%20Musiksystem.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="014">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="blanks" data-title="015 sicherheitsraum" data-id="015">
+        <div class="card-top">
+          <span class="badge-num">015</span>
+          <span class="badge-type badge-blanks">Wahrheitstabelle</span>
+        </div>
+        <h2 class="card-title">Sicherheitsraum</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="015%20Sicherheitsraum.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="015">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="blanks" data-title="016 pool" data-id="016">
+        <div class="card-top">
+          <span class="badge-num">016</span>
+          <span class="badge-type badge-blanks">Wahrheitstabelle</span>
+        </div>
+        <h2 class="card-title">Pool</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="016%20Pool.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="016">Offen</span>
+        </div>
+      </article>
+      <article class="card" data-type="blanks" data-title="017 pool zusatzaufgabe" data-id="017">
+        <div class="card-top">
+          <span class="badge-num">017</span>
+          <span class="badge-type badge-blanks">Wahrheitstabelle</span>
+        </div>
+        <h2 class="card-title">Pool Zusatzaufgabe</h2>
+        <div class="card-actions">
+          <a class="btn-open" href="017%20Pool%20Zusatzaufgabe.html">Aufgabe öffnen &rarr;</a>
+          <span class="status-pill" data-status-id="017">Offen</span>
+        </div>
+      </article>
+    </main>
+
+    <div class="empty-state" id="empty-state">
+      Keine passenden Aufgaben gefunden.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'logische-schaltungen-done-v2';
+      const cards = Array.from(document.querySelectorAll('.card'));
+      const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const searchInput = document.getElementById('search');
+      const progressText = document.getElementById('progress-text');
+      const progressFill = document.getElementById('progress-fill');
+      const emptyState = document.getElementById('empty-state');
+
+      let currentFilter = 'all';
+
+      function readDoneState() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function syncStatus() {
+        const doneState = readDoneState();
+        let doneCount = 0;
+        cards.forEach(card => {
+          const id = card.dataset.id;
+          const isDone = !!(doneState[id] && doneState[id].done);
+          card.classList.toggle('is-done', isDone);
+          const pill = card.querySelector('.status-pill');
+          if (pill) {
+            pill.textContent = isDone ? '✓ Erledigt' : 'Offen';
+          }
+          if (isDone) doneCount++;
+        });
+        const total = cards.length;
+        progressText.textContent = doneCount + ' von ' + total + ' erledigt';
+        progressFill.style.width = total ? Math.round((doneCount / total) * 100) + '%' : '0%';
+      }
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+        cards.forEach(card => {
+          const matchesType = currentFilter === 'all' || card.dataset.type === currentFilter;
+          const matchesSearch = !q || card.dataset.title.includes(q);
+          const show = matchesType && matchesSearch;
+          card.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+        emptyState.style.display = visible === 0 ? 'block' : 'none';
+      }
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      window.addEventListener('pageshow', syncStatus);
+      window.addEventListener('storage', syncStatus);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncStatus();
+      });
+
+      syncStatus();
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>
